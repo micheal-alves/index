@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROTAGONIST — Clothing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --black: #080808; --deep: #111; --card: #161616;
+    --gold: #c9a84c; --gold-light: #e2c070;
+    --white: #f8f4ee; --muted: rgba(248,244,238,0.45);
+    --border: rgba(201,168,76,0.18);
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--white); font-family: 'Outfit', sans-serif; font-weight: 300; overflow-x: hidden; }
+
+  /* IMAGE UPLOAD ZONE */
+  .img-zone {
+    position: relative; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer;
+  }
+  .img-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0;
+    width: 100%; height: 100%; cursor: pointer; z-index: 10;
+  }
+  .img-zone img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: none; z-index: 2;
+    transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .img-zone img.loaded { display: block; }
+  .img-zone:hover img.loaded { transform: scale(1.04); }
+  .img-placeholder {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; width: 100%; height: 100%; min-height: 120px;
+    transition: opacity 0.3s; pointer-events: none;
+  }
+  .img-zone img.loaded ~ .img-placeholder { display: none; }
+  .img-zone:hover .img-placeholder { opacity: 0.7; }
+  .upload-icon {
+    width: 42px; height: 42px; border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .img-zone:hover .upload-icon { border-color: var(--gold); transform: scale(1.1); }
+  .upload-icon svg { width: 18px; height: 18px; }
+  .upload-label {
+    font-size: 9px; font-weight: 500; letter-spacing: 0.3em;
+    text-transform: uppercase; color: rgba(201,168,76,0.55);
+  }
+  .img-zone:hover .upload-label { color: var(--gold); }
+  .img-zone.dragover { outline: 2px dashed var(--gold); outline-offset: -4px; }
+  .change-btn {
+    position: absolute; bottom: 12px; right: 12px;
+    background: rgba(8,8,8,0.78); color: var(--gold);
+    font-size: 9px; font-weight: 500; letter-spacing: 0.2em;
+    text-transform: uppercase; padding: 6px 12px;
+    border: 1px solid var(--border); z-index: 15;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .img-zone:hover .change-btn.visible { opacity: 1; }
+
+  /* CURSOR (desktop) */
+  @media (hover: hover) {
+    body { cursor: none; }
+    a, button, .img-zone { cursor: none; }
+    .cursor { width: 8px; height: 8px; background: var(--gold); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width .25s, height .25s; }
+    .cursor-ring { width: 32px; height: 32px; border: 1px solid rgba(201,168,76,0.4); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: left .1s ease-out, top .1s ease-out, width .3s, height .3s; }
+    .cursor.expand { width: 14px; height: 14px; background: var(--gold-light); }
+    .cursor-ring.expand { width: 48px; height: 48px; border-color: rgba(201,168,76,0.6); }
+  }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 28px 56px; background: linear-gradient(to bottom, rgba(8,8,8,.95) 0%, transparent 100%); transition: background .4s, padding .4s; }
+  nav.scrolled { background: rgba(8,8,8,.95); backdrop-filter: blur(12px); padding: 18px 56px; border-bottom: 1px solid var(--border); }
+  .logo { font-family: 'Outfit', sans-serif; font-weight: 200; font-size: 18px; letter-spacing: 0.4em; color: var(--white); text-decoration: none; text-transform: uppercase; z-index: 201; position: relative; }
+  .logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 44px; list-style: none; }
+  .nav-links a { color: var(--white); text-decoration: none; font-size: 11px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; opacity: .55; transition: opacity .3s, color .3s; position: relative; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--gold); transition: width .3s; }
+  .nav-links a:hover { opacity: 1; color: var(--gold-light); }
+  .nav-links a:hover::after { width: 100%; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; padding: 4px; z-index: 201; }
+  .hamburger span { display: block; width: 26px; height: 1.5px; background: var(--white); transition: transform .35s, opacity .35s, width .35s; transform-origin: center; }
+  .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; width: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+  .mobile-menu { display: none; position: fixed; inset: 0; background: var(--black); z-index: 200; flex-direction: column; justify-content: center; align-items: center; opacity: 0; transform: translateY(-16px); transition: opacity .4s, transform .4s; pointer-events: none; }
+  .mobile-menu.open { opacity: 1; transform: translateY(0); pointer-events: all; }
+  .mobile-menu a { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 48px; color: var(--white); text-decoration: none; letter-spacing: .04em; padding: 16px 0; border-bottom: 1px solid rgba(201,168,76,.1); width: 80%; text-align: center; opacity: 0; transform: translateY(20px); transition: opacity .4s, transform .4s, color .3s; }
+  .mobile-menu.open a { opacity: 1; transform: translateY(0); }
+  .mobile-menu.open a:nth-child(1){transition-delay:.05s}.mobile-menu.open a:nth-child(2){transition-delay:.1s}.mobile-menu.open a:nth-child(3){transition-delay:.15s}.mobile-menu.open a:nth-child(4){transition-delay:.2s}
+  .mobile-menu a:hover { color: var(--gold); }
+  .mob-cta { margin-top: 40px; opacity: 0; transform: translateY(20px); transition: opacity .4s .25s, transform .4s .25s; }
+  .mobile-menu.open .mob-cta { opacity: 1; transform: translateY(0); }
+
+  /* HERO */
+  .hero { height: 100vh; display: grid; grid-template-columns: 55% 45%; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 60%, rgba(201,168,76,.06) 0%, transparent 60%); pointer-events: none; z-index: 1; }
+  .hero-left { display: flex; flex-direction: column; justify-content: center; padding: 0 56px; position: relative; z-index: 2; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 40px; opacity: 0; animation: fadeUp .9s .2s forwards; }
+  .hero-tag-line { width: 32px; height: 1px; background: var(--gold); }
+  .hero-tag span { font-size: 10px; font-weight: 500; letter-spacing: .35em; text-transform: uppercase; color: var(--gold); }
+  .hero-title { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(64px,8.5vw,120px); line-height: 1; letter-spacing: -.01em; opacity: 0; animation: fadeUp .9s .35s forwards; }
+  .hero-title .thin { font-weight: 200; display: block; }
+  .hero-title .italic { font-style: italic; color: var(--gold); display: block; }
+  .hero-desc { margin-top: 36px; font-size: 13px; font-weight: 300; line-height: 1.9; color: var(--muted); max-width: 340px; opacity: 0; animation: fadeUp .9s .5s forwards; }
+  .hero-actions { margin-top: 52px; display: flex; align-items: center; gap: 32px; opacity: 0; animation: fadeUp .9s .65s forwards; }
+  .btn-gold { display: inline-flex; align-items: center; gap: 12px; background: var(--gold); color: var(--black); padding: 15px 36px; font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; text-decoration: none; transition: background .3s, transform .3s, box-shadow .3s; }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(201,168,76,.25); }
+  .btn-outline { display: inline-flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 400; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); text-decoration: none; border-bottom: 1px solid rgba(248,244,238,.2); padding-bottom: 3px; transition: color .3s, border-color .3s; }
+  .btn-outline:hover { color: var(--gold); border-color: var(--gold); }
+  .hero-right { position: relative; overflow: hidden; }
+  .hero-visual { position: absolute; inset: 0; background: var(--deep); }
+  .hero-visual::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(201,168,76,.08) 0%, transparent 55%), linear-gradient(180deg, var(--deep) 0%, #0d0b08 100%); z-index: 0; pointer-events: none; }
+  .hero-visual .img-zone { position: absolute; inset: 0; }
+  .hero-price-badge { position: absolute; bottom: 60px; right: 40px; z-index: 20; text-align: right; opacity: 0; animation: fadeIn 1s 1.2s forwards; pointer-events: none; }
+  .hero-price-badge .from { font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .hero-price-badge .price { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 300; color: var(--gold); line-height: 1; }
+  .hero-scroll { position: absolute; bottom: 48px; left: 56px; display: flex; align-items: center; gap: 14px; z-index: 3; opacity: 0; animation: fadeIn 1s 1.4s forwards; pointer-events: none; }
+  .hero-scroll .line { width: 44px; height: 1px; background: rgba(248,244,238,.15); overflow: hidden; position: relative; }
+  .hero-scroll .line::after { content: ''; position: absolute; left: -100%; top: 0; width: 100%; height: 100%; background: var(--gold); animation: lineAnim 2.5s 2s infinite; }
+  .hero-scroll span { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: rgba(248,244,238,.3); }
+  @keyframes lineAnim { 0%{left:-100%}100%{left:100%} }
+
+  /* TICKER */
+  .ticker { overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 16px 0; background: var(--deep); }
+  .ticker-track { display: flex; width: max-content; animation: ticker 24s linear infinite; }
+  .ticker-item { display: flex; align-items: center; gap: 40px; padding: 0 40px; white-space: nowrap; font-size: 10px; font-weight: 400; letter-spacing: .3em; text-transform: uppercase; color: rgba(248,244,238,.3); }
+  .ticker-gem { width: 5px; height: 5px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
+  @keyframes ticker { from{transform:translateX(0)}to{transform:translateX(-50%)} }
+
+  /* COLLECTION */
+  .section { padding: 112px 56px; }
+  .sec-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 60px; }
+  .sec-tag { font-size: 10px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .sec-tag::before { content: ''; width: 24px; height: 1px; background: var(--gold); }
+  .sec-title { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(42px,5vw,68px); line-height: 1; }
+  .sec-link { font-size: 10px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); text-decoration: none; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--gold); padding-bottom: 3px; white-space: nowrap; align-self: flex-end; transition: color .3s, gap .3s; }
+  .sec-link:hover { color: var(--gold-light); gap: 14px; }
+  .grid-products { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; }
+  .prod-card { position: relative; overflow: hidden; background: var(--card); }
+  .prod-card:first-child { grid-row: span 2; }
+  .prod-visual { width: 100%; aspect-ratio: 3/4; position: relative; overflow: hidden; }
+  .prod-card:first-child .prod-visual { aspect-ratio: unset; height: 100%; min-height: 540px; }
+  .prod-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,8,8,.9) 0%, transparent 45%); opacity: 0; transition: opacity .4s; pointer-events: none; z-index: 3; }
+  .prod-card:hover::after { opacity: 1; }
+  .prod-info-hover { position: absolute; bottom: 0; left: 0; right: 0; padding: 28px; z-index: 4; opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
+  .prod-card:hover .prod-info-hover { opacity: 1; transform: translateY(0); }
+  .prod-name-hover { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 22px; margin-bottom: 6px; }
+  .prod-price-hover { font-size: 12px; letter-spacing: .15em; color: var(--gold); }
+  .prod-info-static { padding: 18px 4px 4px; }
+  .prod-name-s { font-size: 13px; font-weight: 400; margin-bottom: 5px; }
+  .prod-price-s { font-size: 12px; letter-spacing: .12em; color: var(--gold); }
+  .bg-a{background:linear-gradient(145deg,#131210,#1c1814)} .bg-b{background:linear-gradient(145deg,#111315,#181c1e)} .bg-c{background:linear-gradient(145deg,#131211,#1b1915)} .bg-d{background:linear-gradient(145deg,#111213,#161819)}
+
+  /* ABOUT */
+  .about { padding: 112px 56px; background: var(--deep); display: grid; grid-template-columns: 1fr 1fr; gap: 88px; align-items: center; }
+  .about-img { position: relative; }
+  .about-img-box { width: 100%; aspect-ratio: 4/5; background: var(--card); position: relative; overflow: hidden; }
+  .about-img-box .img-zone { position: absolute; inset: 0; }
+  .about-badge { position: absolute; bottom: -20px; right: -20px; width: 160px; height: 160px; background: var(--gold); display: flex; align-items: center; justify-content: center; flex-direction: column; z-index: 5; }
+  .about-badge .n { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 52px; color: var(--black); line-height: 1; }
+  .about-badge .l { font-size: 8px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: rgba(8,8,8,.65); margin-top: 2px; }
+  .about-text h2 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(38px,4.5vw,58px); line-height: 1.1; margin-bottom: 28px; }
+  .about-text h2 em { font-style: italic; color: var(--gold); }
+  .about-text p { font-size: 14px; font-weight: 300; line-height: 1.9; color: var(--muted); margin-bottom: 18px; }
+  .about-divider { width: 48px; height: 1px; background: var(--gold); margin: 40px 0; opacity: .6; }
+  .stats-row { display: flex; gap: 52px; }
+  .stat .n { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 42px; color: var(--gold); line-height: 1; }
+  .stat .l { font-size: 9px; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+
+  /* LOOKBOOK */
+  .lookbook { padding: 112px 56px; }
+  .lb-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 3px; margin-top: 60px; }
+  .lb-item { position: relative; overflow: hidden; }
+  .lb-item:nth-child(1) { grid-column: span 2; }
+  .lb-item:nth-child(4) { grid-column: span 2; }
+  .lb-bg { width: 100%; aspect-ratio: 1; position: relative; overflow: hidden; }
+  .lb-item:nth-child(1) .lb-bg, .lb-item:nth-child(4) .lb-bg { aspect-ratio: 2/1; }
+  .lb-bg .img-zone { position: absolute; inset: 0; }
+  .lb-num { position: absolute; top: 16px; left: 20px; font-family: 'Cormorant Garamond', serif; font-size: 13px; font-weight: 300; color: rgba(248,244,238,.4); letter-spacing: .1em; z-index: 5; pointer-events: none; }
+
+  /* NEWSLETTER */
+  .newsletter { padding: 120px 56px; background: var(--gold); display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; overflow: hidden; }
+  .newsletter::before { content: 'PROTAGONIST'; position: absolute; font-family: 'Outfit', sans-serif; font-weight: 200; font-size: 200px; letter-spacing: .1em; color: rgba(8,8,8,.07); white-space: nowrap; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .newsletter h2 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(48px,6.5vw,88px); color: var(--black); line-height: 1; margin-bottom: 20px; position: relative; z-index: 1; }
+  .newsletter h2 em { font-style: italic; }
+  .newsletter p { font-size: 13px; font-weight: 300; color: rgba(8,8,8,.55); margin-bottom: 44px; position: relative; z-index: 1; }
+  .nl-form { display: flex; max-width: 460px; width: 100%; position: relative; z-index: 1; }
+  .nl-form input { flex: 1; padding: 17px 22px; background: rgba(8,8,8,.1); border: 1px solid rgba(8,8,8,.2); border-right: none; font-family: 'Outfit', sans-serif; font-size: 12px; color: var(--black); outline: none; }
+  .nl-form input::placeholder { color: rgba(8,8,8,.4); }
+  .nl-form button { padding: 17px 28px; background: var(--black); color: var(--white); border: none; font-family: 'Outfit', sans-serif; font-size: 10px; font-weight: 500; letter-spacing: .28em; text-transform: uppercase; transition: background .3s; white-space: nowrap; }
+  .nl-form button:hover { background: #1a1a1a; }
+
+  /* FOOTER */
+  footer { padding: 72px 56px 36px; border-top: 1px solid var(--border); display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr; gap: 48px; }
+  .foot-brand .logo { display: block; margin-bottom: 20px; font-size: 18px; }
+  .foot-brand p { font-size: 12px; font-weight: 300; color: rgba(248,244,238,.28); line-height: 1.85; max-width: 230px; }
+  .foot-col h4 { font-size: 9px; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: var(--gold); margin-bottom: 22px; }
+  .foot-col ul { list-style: none; display: flex; flex-direction: column; gap: 13px; }
+  .foot-col ul a { font-size: 13px; font-weight: 300; color: rgba(248,244,238,.5); text-decoration: none; transition: color .3s; }
+  .foot-col ul a:hover { color: var(--gold-light); }
+  .foot-bottom { padding: 24px 56px; display: flex; justify-content: space-between; border-top: 1px solid rgba(201,168,76,.1); }
+  .foot-bottom p { font-size: 10px; font-weight: 300; letter-spacing: .1em; color: rgba(248,244,238,.2); text-transform: uppercase; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(36px); transition: opacity .85s cubic-bezier(.25,.46,.45,.94), transform .85s cubic-bezier(.25,.46,.45,.94); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+
+  /* TABLET */
+  @media(max-width:1024px){
+    nav{padding:24px 36px}nav.scrolled{padding:16px 36px}.nav-links{gap:28px}
+    .hero{grid-template-columns:1fr 1fr}.hero-left{padding:0 36px}
+    .section{padding:80px 36px}.about{padding:80px 36px;gap:56px}.lookbook{padding:80px 36px}.newsletter{padding:88px 36px}
+    footer{padding:60px 36px 32px;gap:32px}.foot-bottom{padding:20px 36px}
+    .grid-products{grid-template-columns:repeat(2,1fr)}
+    .prod-card:first-child{grid-row:span 1}
+    .prod-card:first-child .prod-visual{min-height:340px!important;aspect-ratio:3/4;height:auto}
+    .lb-grid{grid-template-columns:repeat(3,1fr)}
+    .lb-item:nth-child(1),.lb-item:nth-child(4){grid-column:span 1}
+    .lb-item:nth-child(1) .lb-bg,.lb-item:nth-child(4) .lb-bg{aspect-ratio:1}
+  }
+
+  /* MOBILE */
+  @media(max-width:768px){
+    body{cursor:auto}.cursor,.cursor-ring{display:none}
+    nav{padding:20px 24px}nav.scrolled{padding:14px 24px}.nav-links{display:none}.hamburger{display:flex}
+    .hero{grid-template-columns:1fr;height:auto;min-height:100svh}
+    .hero-left{padding:120px 24px 48px;justify-content:flex-end;order:2}
+    .hero-right{order:1;height:42svh;min-height:280px}
+    .hero-price-badge{bottom:24px;right:24px}.hero-price-badge .price{font-size:40px}
+    .hero-scroll{display:none}.hero-tag{margin-bottom:24px}.hero-desc{max-width:100%}
+    .hero-actions{flex-direction:column;align-items:flex-start;gap:16px;margin-top:36px}
+    .btn-gold{width:100%;justify-content:center}
+    .section{padding:64px 24px}
+    .sec-header{flex-direction:column;align-items:flex-start;gap:20px}.sec-link{align-self:flex-start}
+    .grid-products{grid-template-columns:1fr;gap:2px}
+    .prod-card:first-child{grid-row:span 1}
+    .prod-card:first-child .prod-visual{min-height:280px!important;aspect-ratio:3/4;height:auto}
+    .prod-card::after{opacity:1!important}.prod-info-hover{opacity:1!important;transform:translateY(0)!important}
+    .about{grid-template-columns:1fr;padding:64px 24px;gap:40px}
+    .about-img{order:2}.about-text{order:1}
+    .about-badge{width:120px;height:120px;bottom:-16px;right:-16px}.about-badge .n{font-size:40px}
+    .stats-row{gap:32px}
+    .lookbook{padding:64px 24px}
+    .lb-grid{grid-template-columns:repeat(2,1fr);gap:3px}
+    .lb-item:nth-child(1),.lb-item:nth-child(4){grid-column:span 2}
+    .lb-item:nth-child(1) .lb-bg,.lb-item:nth-child(4) .lb-bg{aspect-ratio:2/1}
+    .newsletter{padding:72px 24px}.newsletter::before{font-size:80px}
+    .nl-form{flex-direction:column}.nl-form input{border-right:1px solid rgba(8,8,8,.2);border-bottom:none}.nl-form button{padding:16px}
+    footer{grid-template-columns:1fr 1fr;gap:36px;padding:48px 24px 28px}.foot-brand{grid-column:span 2}
+    .foot-bottom{flex-direction:column;gap:8px;padding:18px 24px;text-align:center}
+  }
+  @media(max-width:480px){
+    .logo{font-size:14px;letter-spacing:.3em}.hero-left{padding:100px 20px 40px}
+    .section,.about,.lookbook{padding:52px 20px}.newsletter{padding:60px 20px}
+    footer{padding:40px 20px 24px;grid-template-columns:1fr}.foot-brand{grid-column:span 1}
+    .foot-bottom{padding:16px 20px}.mobile-menu a{font-size:36px}.stats-row{flex-wrap:wrap;gap:24px}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curR"></div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#collection">Collection</a>
+  <a href="#about">About</a>
+  <a href="#lookbook">Lookbook</a>
+  <a href="#contact">Contact</a>
+  <div class="mob-cta"><a href="#collection" class="btn-gold">Shop Now →</a></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">PROTAGO<span>·</span>NIST</a>
+  <ul class="nav-links">
+    <li><a href="#collection">Collection</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#lookbook">Lookbook</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag"><div class="hero-tag-line"></div><span>SS '26 Collection</span></div>
+    <h1 class="hero-title">
+      <span class="thin">Dress Like</span>
+      <span class="italic">The Main</span>
+      <span class="thin">Character.</span>
+    </h1>
+    <p class="hero-desc">Protagonist Clothing is built for those who own every room they walk into. Luxury cuts, refined materials, designed to make you unforgettable.</p>
+    <div class="hero-actions">
+      <a href="#collection" class="btn-gold">Shop Collection →</a>
+      <a href="#lookbook" class="btn-outline">View Lookbook</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="img-zone" data-id="hero">
+        <input type="file" accept="image/*">
+        <img alt="Hero image" src="c:\Users\bawa\Pictures\Camera Roll\WhatsApp Image 2026-01-28 at 2.48.19 PM (2).jpeg" class="loaded">
+        <div class="img-placeholder">
+          <div class="upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          </div>
+          <span class="upload-label">Click or drag to upload hero image</span>
+        </div>
+        <span class="change-btn">Change Photo</span>
+      </div>
+    </div>
+    <div class="hero-price-badge">
+      <div class="from">Starting from</div>
+      <div class="price">GHS 100.00</div>
+    </div>
+    <div class="hero-scroll"><div class="line"></div><span>Scroll to explore</span></div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <div class="ticker-item">New Arrivals <span class="ticker-gem"></span></div>
+    <div class="ticker-item">SS '26 Collection <span class="ticker-gem"></span></div>
+    <div class="ticker-item">Free Shipping Over $150 <span class="ticker-gem"></span></div>
+    <div class="ticker-item">Premium Materials <span class="ticker-gem"></span></div>
+    <div class="ticker-item">Limited Edition Drops <span class="ticker-gem"></span></div>
+    <div class="ticker-item">Protagonist Clothing <span class="ticker-gem"></span></div>
+    <div class="ticker-item">New Arrivals <span class="ticker-gem"></span></div>
+    <div class="ticker-item">SS '26 Collection <span class="ticker-gem"></span></div>
+    <div class="ticker-item">Free Shipping Over $150 <span class="ticker-gem"></span></div>
+    <div class="ticker-item">Premium Materials <span class="ticker-gem"></span></div>
+    <div class="ticker-item">Limited Edition Drops <span class="ticker-gem"></span></div>
+    <div class="ticker-item">Protagonist Clothing <span class="ticker-gem"></span></div>
+  </div>
+</div>
+
+<!-- LOOKBOOK -->
+<section class="section" id="lookbook">
+  <div class="sec-header reveal">
+    <div><div class="sec-tag">Latest Drops</div><h2 class="sec-title">Lookbook</h2></div>
+    <a href="#" class="sec-link">View All Pieces →</a>
+  </div>
+  <div class="grid-products">
+
+    <div class="prod-card reveal">
+      <div class="prod-visual bg-a" style="min-height:540px;">
+        <div class="img-zone" data-id="prod1">
+          <input type="file" accept="image/*">
+          <img alt="Double Layered Tee" src="c:\Users\bawa\Pictures\Camera Roll\m1.jpeg" class="loaded">
+          <div class="img-placeholder">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+            
+          </div>
+          
+        </div>
+      </div>
+      <div class="prod-info-hover"><div class="prod-name-hover">Double Layered Tee</div><div class="prod-price-hover">GHS 200.00</div></div>
+      <div class="prod-info-static"><div class="prod-name-s">The Protagonist Coat</div><div class="prod-price-s">GHS 300.00</div></div>
+    </div>
+
+    <div class="prod-card reveal">
+      <div class="prod-visual bg-b">
+        <div class="img-zone" data-id="prod2">
+          <input type="file" accept="image/*">
+          <img alt="Protagonist Graphic Tee" src="c:\Users\bawa\Pictures\Camera Roll\m2.jpeg" class="loaded">
+          <div class="img-placeholder">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+            
+          </div>
+    
+        </div>
+      </div>
+      <div class="prod-info-hover"><div class="prod-name-hover">Protagonist Graphic Tee</div><div class="prod-price-hover">GHS 250.00</div></div>
+      <div class="prod-info-static"><div class="prod-name-s">Protagonist Short sleeve</div><div class="prod-price-s">GHS 200.00</div></div>
+    </div>
+
+    <div class="prod-card reveal">
+      <div class="prod-visual bg-c">
+        <div class="img-zone" data-id="prod3">
+          <input type="file" accept="image/*">
+          <img alt="Skeleton Graphic Tee" src="c:\Users\bawa\Pictures\Camera Roll\WhatsApp Image 2026-03-16 at 2.10.42 PM.jpeg" class="loaded">
+          <div class="img-placeholder">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+            
+          </div>
+        
+        </div>
+      </div>
+      <div class="prod-info-hover"><div class="prod-name-hover">Skeleton Graphic Tee</div><div class="prod-price-hover">GHS 200.00</div></div>
+      <div class="prod-info-static"><div class="prod-name-s">Protagonist Short sleeve</div><div class="prod-price-s">GHS 200.00</div></div>
+    </div>
+
+    <div class="prod-card reveal">
+      <div class="prod-visual bg-d">
+        <div class="img-zone" data-id="prod4">
+          <input type="file" accept="image/*">
+          <img alt="Protagonist Beanie" src="c:\Users\bawa\Pictures\Camera Roll\WhatsApp Image 2026-03-16 at 2.10.43 PM.jpeg" class="loaded">
+          <div class="img-placeholder">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+            
+          </div>
+          
+        </div>
+      </div>
+      <div class="prod-info-hover"><div class="prod-name-hover">Protagonist Beanie</div><div class="prod-price-hover">GHS 100.00</div></div>
+      <div class="prod-info-static"><div class="prod-name-s">Protagonist Black short sleeve</div><div class="prod-price-s">GHS 200.00</div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-img reveal">
+    <div class="about-img-box">
+      <div class="img-zone" data-id="about">
+        <input type="file" accept="image/*">
+        <img alt="About Protagonist" src="c:\Users\bawa\Pictures\Camera Roll\WhatsApp Image 2026-03-16 at 2.10.44 PM.jpeg" class="loaded">
+        <div class="img-placeholder">
+          <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+          <span class="upload-label">Upload brand photo</span>
+        </div>
+        <span class="change-btn">Change Photo</span>
+      </div>
+    </div>
+    <div class="about-badge"><div class="n">5</div><div class="l">Years Crafting</div></div>
+  </div>
+  <div class="about-text reveal">
+    <div class="sec-tag">Our Story</div>
+    <h2>Crafted for the <em>Main Character</em></h2>
+    <p>Protagonist was born from a simple idea — that what you wear should announce your arrival before you speak. Every silhouette, every stitch, is built to make you the most compelling person in any room.</p>
+    <p>We partner with master tailors and ethical mills across Italy and West Africa to produce pieces that are equal parts beautiful and enduring.</p>
+    <div class="about-divider"></div>
+    <div class="stats-row">
+      <div class="stat"><div class="n">2K+</div><div class="l">Customers</div></div>
+      <div class="stat"><div class="n">40</div><div class="l">Core Pieces</div></div>
+      <div class="stat"><div class="n">100%</div><div class="l">Natural Fibers</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- COLLECTION -->
+<section class="collection" id="collection">
+  <div class="sec-header reveal">
+    <div><div class="sec-tag">Editorial</div><h2 class="sec-title">collection</h2></div>
+    <a href="https://www.instagram.com/lebronjames_456?igsh=MW80MzRueDFub3BuNA=" class="sec-link">Full collection →</a>
+  </div>
+  <div class="lb-grid">
+
+    <div class="lb-item reveal">
+      <div class="lb-bg bg-a">
+        <span class="lb-num">01</span>
+        <div class="img-zone" data-id="look1"><input type="file" accept="image/*"><img alt="Look 1" src="c:\Users\bawa\Pictures\Camera Roll\WhatsApp Image 2026-01-28 at 2.48.18 PM.jpeg" class="loaded"><div class="img-placeholder"><div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div><span class="upload-label">Look 01</span></div><span class="change-btn">Change</span></div>
+      </div>
+    </div>
+
+    <div class="lb-item reveal">
+      <div class="lb-bg bg-b">
+        <span class="lb-num">02</span>
+        <div class="img-zone" data-id="look2"><input type="file" accept="image/*"><img alt="Look 2" src="c:\Users\bawa\Pictures\Camera Roll\WhatsApp Image 2026-01-28 at 2.48.18 PM (1).jpeg" class="loaded"><div class="img-placeholder"><div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div><span class="upload-label">Look 02</span></div><span class="change-btn">Change</span></div>
+      </div>
+    </div>
+
+    <div class="lb-item reveal">
+      <div class="lb-bg bg-c">
+        <span class="lb-num">03</span>
+        <div class="img-zone" data-id="look3"><input type="file" accept="image/*"><img alt="Look 3" src="c:\Users\bawa\Pictures\Camera Roll\WhatsApp Image 2026-01-28 at 2.48.20 PM (1).jpeg" class="loaded"><div class="img-placeholder"><div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div><span class="upload-label">Look 03</span></div><span class="change-btn">Change</span></div>
+      </div>
+    </div>
+
+    <div class="lb-item reveal">
+      <div class="lb-bg bg-d">
+        <span class="lb-num">04</span>
+        <div class="img-zone" data-id="look4"><input type="file" accept="image/*"><img alt="Look 4" src="c:\Users\bawa\Pictures\Camera Roll\WhatsApp Image 2026-01-28 at 2.48.21 PM.jpeg" class="loaded"><div class="img-placeholder"><div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div><span class="upload-label">Look 04</span></div><span class="change-btn">Change</span></div>
+      </div>
+    </div>
+
+    <div class="lb-item reveal">
+      <div class="lb-bg bg-b">
+        <span class="lb-num">05</span>
+        <div class="img-zone" data-id="look5"><input type="file" accept="image/*"><img alt="Look 5" src="c:\Users\bawa\Pictures\Camera Roll\WhatsApp Image 2026-01-29 at 10.51.30 PM.jpeg" class="loaded"><div class="img-placeholder"><div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div><span class="upload-label">Look 05</span></div><span class="change-btn">Change</span></div>
+      </div>
+    </div>
+
+    <div class="lb-item reveal">
+      <div class="lb-bg bg-a">
+        <span class="lb-num">06</span>
+        <div class="img-zone" data-id="look6"><input type="file" accept="image/*"><img alt="Look 6" src="c:\Users\bawa\Pictures\Camera Roll\WhatsApp Image 2026-01-28 at 2.48.21 PM (1).jpeg" class="loaded"><div class="img-placeholder"><div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="1.5"><path d="M12 16V8m0 0l-3 3m3-3l3 3"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div><span class="upload-label">Look 06</span></div><span class="change-btn">Change</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter" id="contact">
+  <h2>Stay <em>In the Scene</em></h2>
+  <p>Exclusive drops, lookbook previews, and early access — for the real protagonists.</p>
+  <div class="nl-form">
+    <input type="email" placeholder="www.ansah0452@gmail.com">
+    <button type="button">Join Now</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-brand">
+    <a href="#" class="logo">PROTAGO<span>·</span>NIST</a>
+    <p>Clothing for those who command attention. Crafted with intention, worn with power.</p>
+  </div>
+  <div class="foot-col"><h4>Shop</h4><ul><li><a href="new-arrivals.html">New Arrivals</a></li><li><a href="coat-n-jackets.html">Coats & Jackets</a></li><li><a href="top.html">Tops & Shirts</a></li><li><a href="trousers.html">Trousers</a></li><li><a href="dresses.html">Dresses</a></li></ul></div>
+  <div class="foot-col"><h4>Brand</h4><ul><li><a href="about.html">About</a></li><li><a href="lookbook.html">Lookbook</a></li><li><a href="sustainability.html">Sustainability</a></li><li><a href="stockists.html">Stockists</a></li></ul></div>
+  <div class="foot-col"><h4>Support</h4><ul><li><a href="sizing-guide.html">Sizing Guide</a></li><li><a href="shipping.html">Shipping</a></li><li><a href="returns.html">Returns</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+</footer>
+<div class="foot-bottom">
+  <p>© 2026 Protagonist Clothing. All rights reserved.</p>
+  <p>Privacy · Terms</p>
+</div>
+
+<script>
+  // IMAGE UPLOAD ZONES — click or drag & drop
+  document.querySelectorAll('.img-zone').forEach(zone => {
+    const input = zone.querySelector('input[type="file"]');
+    const img   = zone.querySelector('img');
+    const btn   = zone.querySelector('.change-btn');
+
+    function loadFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        img.src = e.target.result;
+        img.classList.add('loaded');
+        if (btn) btn.classList.add('visible');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    input.addEventListener('change', () => loadFile(input.files[0]));
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragover'); loadFile(e.dataTransfer.files[0]); });
+  });
+
+  // CUSTOM CURSOR
+  const cur = document.getElementById('cur');
+  const curR = document.getElementById('curR');
+  if (window.matchMedia('(hover: hover)').matches) {
+    document.addEventListener('mousemove', e => {
+      cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px';
+      curR.style.left = e.clientX + 'px'; curR.style.top = e.clientY + 'px';
+    });
+    document.querySelectorAll('a, button, .img-zone, .prod-card, .lb-item').forEach(el => {
+      el.addEventListener('mouseenter', () => { cur.classList.add('expand'); curR.classList.add('expand'); });
+      el.addEventListener('mouseleave', () => { cur.classList.remove('expand'); curR.classList.remove('expand'); });
+    });
+  }
+
+  // NAV SCROLL
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 60));
+
+  // HAMBURGER
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  let menuOpen = false;
+  function toggleMenu(state) {
+    menuOpen = state;
+    hamburger.classList.toggle('open', menuOpen);
+    mobileMenu.style.display = menuOpen ? 'flex' : 'none';
+    requestAnimationFrame(() => mobileMenu.classList.toggle('open', menuOpen));
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+  }
+  hamburger.addEventListener('click', () => toggleMenu(!menuOpen));
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
+
+  // SCROLL REVEAL
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transitionDelay = (i % 4) * 0.08 + 's';
+    obs.observe(el);
+  });
+</script>
+</body>
+</html>
